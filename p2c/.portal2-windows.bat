@@ -73,13 +73,19 @@ if exist "%COMMONDIR%\extra-args.txt" (
 )
 endlocal & set "EXTRA_ARGS=%EXTRA_ARGS%"
 set "FIRSTARG=1"
+set "NETCONPORT="
 setlocal enabledelayedexpansion
 for %%a in (%*) do (
     set "arg=%%~a"
     if "!FIRSTARG!" == "1" (
         set "FIRSTARG=0"
+    ) else if "!NETCONPORT_NEXT!" == "1" (
+        set "NETCONPORT_NEXT=0"
+        set "NETCONPORT=%%~a"
     ) else if "!arg!" == "-game" (
         set "GAMENEXT=1"
+    ) else if "!arg!" == "-netconport" (
+        set "NETCONPORT_NEXT=1"
     ) else if "!GAMENEXT!" == "1" (
         set "SOURCEMOD=1"
         set "SOURCEMOD_OF=%GAMENAME%"
@@ -95,6 +101,22 @@ for %%a in (%*) do (
     ) else (
         set "EXTRA_ARGS=!EXTRA_ARGS! !arg!"
     )
+)
+if defined NETCONPORT (
+    set "CLEAN_EXTRA_ARGS="
+    set "NETCONPORT_NEXT=0"
+    set "NETCONPORT_REMOVED=0"
+    for %%a in (!EXTRA_ARGS!) do (
+        if "!NETCONPORT_NEXT!" == "1" (
+            set "NETCONPORT_NEXT=0"
+        ) else if "%%~a" == "-netconport" (
+            set "NETCONPORT_NEXT=1"
+        ) else (
+            set "CLEAN_EXTRA_ARGS=!CLEAN_EXTRA_ARGS! %%a"
+        )
+    )
+    set "EXTRA_ARGS=!CLEAN_EXTRA_ARGS!"
+    set "EXTRA_ARGS=!EXTRA_ARGS! -netconport !NETCONPORT!"
 )
 endlocal & set "GAMENAME=%GAMENAME%" & set "GAMEARG=%GAMEARG%" & set "GAMEPATH=%GAMEPATH%" & set "EXTRA_ARGS=%EXTRA_ARGS%"
 

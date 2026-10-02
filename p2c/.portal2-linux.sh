@@ -117,9 +117,19 @@ fi
 if [[ "$VULKAN" -eq 1 ]]; then EXTRA_ARGS="$EXTRA_ARGS -vulkan"; fi
 
 ARGIDX=1
+NETCONPORT=""
+NETCONPORT_PRESENT=0
+NETCONPORT_NEXT=0
 for var in "$@"; do
-	if [[ "$var" == "-game" ]]; then
+	if [[ "$NETCONPORT_NEXT" -eq 1 ]]; then
+		NETCONPORT="$var"
+		NETCONPORT_PRESENT=1
+		NETCONPORT_NEXT=0
+	elif [[ "$var" == "-game" ]]; then
 		GAMENEXT=1
+	elif [[ "$var" == "-netconport" ]]; then
+		NETCONPORT_NEXT=1
+		NETCONPORT_PRESENT=1
 	elif [[ "$GAMENEXT" -eq 1 ]]; then
 		GAMEARG="$var"
 		GAMENEXT=0
@@ -138,6 +148,10 @@ for var in "$@"; do
 	fi
 	((ARGIDX++))
 done
+
+if [[ "$NETCONPORT_PRESENT" -eq 1 ]]; then
+	EXTRA_ARGS="$(sed -E 's/(^|[[:space:]])-netconport[[:space:]]+[0-9]+/\1/' <<< "$EXTRA_ARGS") -netconport $NETCONPORT"
+fi
 
 # Remove gamearg if invalid
 if ! [[ -d "$GAMEARG" ]]; then
