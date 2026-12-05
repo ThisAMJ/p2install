@@ -271,7 +271,7 @@ if [[ -f "$GAMEROOT/steam_appid.txt" ]]; then
 fi
 
 if [[ "$LINUX" -eq 1 ]]; then
-	STEAM_BIN="$STEAM/ubuntu12_32"
+	STEAM_BIN="$STEAM/steamrt64"
 	STEAM_RT="$STEAM_BIN/steam-runtime"
 	REAPER="$STEAM_BIN/reaper"
 	WRAPPER="$STEAM_BIN/steam-launch-wrapper"
